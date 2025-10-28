@@ -14,8 +14,6 @@ import {
   addMessage,
   messages,
   updateSentStatus,
-  updateReceivedStatus,
-  updateReadStatus,
   updateAllMessagesStatus,
 } from "./messsages.mjs";
 
@@ -75,12 +73,12 @@ io.on("connection", function (socket) {
     io.emit("chat message", messages, msg);
   });
 
-  socket.on("received message", function (msg) {
+  socket.on("received message", function () {
     updateAllMessagesStatus("received", true);
     io.emit("chat message", messages);
   });
 
-  socket.on("read message", function (msg) {
+  socket.on("read message", function () {
     updateAllMessagesStatus("read", true);
     io.emit("chat message", messages);
   });
