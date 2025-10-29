@@ -7,6 +7,7 @@ export const users = [
     isTyping: false,
     avatarUrl:
       "https://t0.gstatic.com/licensed-image?q=tbn:ANd9GcRs86hFvI4k2pxAAuAKCvJduTV7NKv_bh8M00HHbsbXoFF0anF8JP-Bo9nY-7ft4_0v",
+    roomId: null,
   },
   {
     id: "2",
@@ -16,6 +17,7 @@ export const users = [
     isTyping: false,
     avatarUrl:
       "https://img.a.transfermarkt.technology/portrait/big/158014-1513325588.jpg?lm=1",
+    roomId: null,
   },
   {
     id: "3",
@@ -24,6 +26,7 @@ export const users = [
     isSelected: false,
     isTyping: false,
     avatarUrl: "https://semedia.filgoal.com/Photos/Person/Medium/222826.png",
+    roomId: null,
   },
   {
     id: "4",
@@ -32,6 +35,7 @@ export const users = [
     isSelected: false,
     isTyping: false,
     avatarUrl: "https://media.filfan.com/NewsPics/FilfanNew/large/314616_0.jpg",
+    roomId: null,
   },
   {
     id: "5",
@@ -41,6 +45,7 @@ export const users = [
     isTyping: false,
     avatarUrl:
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgaLHoQb_q3Mrvqc8I_NHFOG1rd_eUJ2SjdZXIQUSmb1BtcSE7ZmMTdlpJO_oFdfXqiRhcx6ifvxENYDJlII9oYkaLS3lZvNP5tm9F5i5I",
+    roomId: null,
   },
 ];
 

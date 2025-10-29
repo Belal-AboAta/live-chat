@@ -7,6 +7,6 @@ export interface IMessage {
   isUser?: boolean;
   avatarUrl?: string;
   isSent?: boolean;
-  isRecieved?: boolean;
+  isReceived?: boolean;
   isRead?: boolean;
 }

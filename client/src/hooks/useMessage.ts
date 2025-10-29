@@ -1,13 +1,10 @@
-import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { socket } from "@/network/socket";
 import type { IMessage } from "@/types/message";
 import type { IUser } from "@/types/user";
 
-export const useMessage = (user: IUser) => {
-  const [messages, setMessages] = useState<IMessage[]>([]);
-
+export const useMessage = (user: IUser, roomId: number) => {
   const onSendMessage = (message: string) => {
     const newMessage: IMessage = {
       id: uuidv4(),
@@ -17,7 +14,7 @@ export const useMessage = (user: IUser) => {
       timestamp: new Date(),
       avatarUrl: user.avatarUrl,
     };
-    socket.emit("chat message", newMessage);
+    socket.emit("chat message", newMessage, roomId);
   };
 
   const onAttachFile = () => {
@@ -32,27 +29,7 @@ export const useMessage = (user: IUser) => {
   //  // TODO: fetch initial messages from server
   // }, []);
 
-  useEffect(() => {
-    socket.on("chat message", (messages: IMessage[], message: IMessage) => {
-      messages.forEach(
-        (message) => (message.isUser = message.senderId === user.id),
-      );
-      setMessages(messages);
-      if (message && user.id && message.senderId !== user.id) {
-        const audio = new Audio("./notification-sound.mp3");
-        audio.play();
-        socket.emit("receive message", message);
-        socket.emit("read message", message);
-      }
-    });
-
-    return () => {
-      socket.off("chat message");
-    };
-  }, [user.id]);
-
   return {
-    messages,
     onSendMessage,
     onAttachFile,
     onVioceInput,
