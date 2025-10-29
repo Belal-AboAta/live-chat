@@ -1,21 +1,20 @@
-import express from "express";
 import cors from "cors";
+import express from "express";
 import { createServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 
+import { addMessage, updateSentStatus } from "./messsages.mjs";
+import { rooms } from "./rooms.mjs";
 import {
-  users,
   getUser,
+  getUserById,
   setUserConnectionStatus,
-  toggleUserSelection,
   setUserTypingStatus,
+  toggleUserSelection,
+  users,
 } from "./users.mjs";
-import {
-  addMessage,
-  messages,
-  updateSentStatus,
-  updateAllMessagesStatus,
-} from "./messsages.mjs";
+
+import { updateAllMessagesStatus } from "./messsages.mjs";
 
 var app = express();
 var http = createServer(app);
@@ -35,6 +34,10 @@ app.get("/users", function (_, res) {
   res.json(users);
 });
 
+app.get("/rooms", function (_, res) {
+  res.json(rooms);
+});
+
 app.get("/user", function (_, res) {
   const user = getUser();
   if (user) {
@@ -45,6 +48,19 @@ app.get("/user", function (_, res) {
 });
 
 io.on("connection", function (socket) {
+  socket.on("join room", function (userId, roomId) {
+    const user = getUserById(userId);
+    if (user) {
+      const userRoom = user.roomId;
+      if (userRoom && userRoom !== roomId) {
+        socket.leave(userRoom);
+      }
+      user.roomId = roomId;
+      socket.join(roomId);
+    }
+    console.log("a user connected to room: " + roomId);
+  });
+
   socket.on("user connected", function (userId) {
     setUserConnectionStatus(userId, true);
     toggleUserSelection(userId, true);
@@ -57,30 +73,43 @@ io.on("connection", function (socket) {
     io.emit("connected users", users);
   });
 
-  socket.on("user typing", function (user) {
+  socket.on("user typing", function (user, roomId) {
     setUserTypingStatus(user.id, true);
-    io.emit("user typing", users);
+    io.to(roomId).emit("user typing", users);
   });
 
-  socket.on("user stop typing", function (user) {
+  socket.on("user stop typing", function (user, roomId) {
     setUserTypingStatus(user.id, false);
-    io.emit("user stop typing", users);
+    io.to(roomId).emit("user typing", users);
   });
 
-  socket.on("chat message", function (msg) {
-    addMessage(msg);
-    updateSentStatus(msg.id, true);
-    io.emit("chat message", messages, msg);
+  socket.on("chat message", function (msg, roomId) {
+    const room = rooms.find((r) => r.id === roomId);
+    const messages = room ? room.messages : [];
+    addMessage(messages, msg);
+    updateSentStatus(messages, msg.id, true);
+
+    io.emit("chat message", msg, roomId);
   });
 
   socket.on("received message", function () {
-    updateAllMessagesStatus("received", true);
-    io.emit("chat message", messages);
+    console.log("All messages marked as received");
+    rooms.forEach((room) => {
+      const messages = room.messages;
+      updateAllMessagesStatus(messages, "received", true);
+      io.emit("room updated", room);
+    });
+    rooms.forEach((room) => {
+      console.log("Room ID:", room.id, "Messages:", room.messages);
+    });
   });
 
-  socket.on("read message", function () {
-    updateAllMessagesStatus("read", true);
-    io.emit("chat message", messages);
+  socket.on("read message", function (roomId) {
+    console.log("Messages read in room:", roomId);
+    const room = rooms.find((r) => r.id === roomId);
+    const messages = room ? room.messages : [];
+    updateAllMessagesStatus(messages, "read", true);
+    io.emit("room updated", room);
   });
 
   socket.on("disconnect", function () {

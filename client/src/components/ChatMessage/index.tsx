@@ -10,7 +10,7 @@ export interface ChatMessageProps {
   isUser?: boolean;
   avatarUrl?: string;
   isSent?: boolean;
-  isRecieved?: boolean;
+  isReceived?: boolean;
   isRead?: boolean;
 }
 export const ChatMessage: React.FC<ChatMessageProps> = ({
@@ -18,7 +18,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   isUser = false,
   avatarUrl,
   isSent,
-  isRecieved,
+  isReceived,
   isRead,
 }) => {
   const messageSymbol = useMemo(() => {
@@ -27,7 +27,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       symbol = <Check color="#000000" />;
     }
 
-    if (isRecieved) {
+    if (isReceived) {
       symbol = <CheckCheck color="#000000" />;
     }
     if (isRead) {
@@ -35,7 +35,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     }
 
     return symbol;
-  }, [isSent, isRecieved, isRead]);
+  }, [isSent, isReceived, isRead]);
   return (
     <div
       className={clsx(

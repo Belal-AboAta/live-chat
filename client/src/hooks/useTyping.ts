@@ -4,14 +4,14 @@ import { debounce } from "@/lib/utils";
 import { socket } from "@/network/socket";
 import type { IUser } from "@/types/user";
 
-export const useTyping = (currentUser: IUser) => {
+export const useTyping = (currentUser: IUser, roomId: number) => {
   const [currentUsers, setCurrentUsers] = useState<IUser[]>();
   const onTyping = (user: IUser) => {
-    socket.emit("user typing", user);
+    socket.emit("user typing", user, roomId);
   };
 
   const onStopTyping = (user: IUser) => {
-    socket.emit("user stop typing", user);
+    socket.emit("user stop typing", user, roomId);
   };
 
   const onTypingDebounce = debounce<(user: IUser) => void>(onTyping, 300);

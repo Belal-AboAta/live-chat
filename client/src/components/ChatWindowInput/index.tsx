@@ -29,7 +29,7 @@ export const ChatWindowInput: React.FC<ChatWindowInputProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputRef.current) {
+    if (inputRef.current && inputRef.current.value.trim() !== "") {
       onSendMessage?.(inputRef.current.value);
       inputRef.current.value = "";
     }
